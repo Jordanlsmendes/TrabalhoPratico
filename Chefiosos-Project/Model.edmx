@@ -1,0 +1,144 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+  <!-- EF Runtime content -->
+  <edmx:Runtime>
+    <!-- SSDL content -->
+    <edmx:StorageModels>
+    <Schema Namespace="DatabaseModel.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
+        <EntityType Name="Exposicao">
+          <Key>
+            <PropertyRef Name="IdExposicao" />
+          </Key>
+          <Property Name="IdExposicao" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="NomeExposicao" Type="nvarchar(max)" Nullable="false" />
+          <Property Name="TemaExposicao" Type="nvarchar(max)" Nullable="false" />
+          <Property Name="DataExposicao" Type="date" Nullable="false" />
+          <Property Name="ResponsavelExposicao" Type="nvarchar(max)" Nullable="false" />
+        </EntityType>
+        <EntityType Name="Peca">
+          <Key>
+            <PropertyRef Name="IdPeca" />
+          </Key>
+          <Property Name="IdPeca" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="FkExposicao" Type="int" Nullable="false" />
+          <Property Name="DescricaoPeca" Type="varchar(max)" Nullable="false" />
+          <Property Name="ArtistaPeca" Type="varchar(max)" Nullable="false" />
+        </EntityType>
+        <Association Name="FK_Peca_Exposicao">
+          <End Role="Exposicao" Type="Self.Exposicao" Multiplicity="1">
+            <OnDelete Action="Cascade" />
+          </End>
+          <End Role="Peca" Type="Self.Peca" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Exposicao">
+              <PropertyRef Name="IdExposicao" />
+            </Principal>
+            <Dependent Role="Peca">
+              <PropertyRef Name="FkExposicao" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <EntityContainer Name="DatabaseModelStoreContainer">
+          <EntitySet Name="Exposicao" EntityType="Self.Exposicao" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="Peca" EntityType="Self.Peca" Schema="dbo" store:Type="Tables" />
+          <AssociationSet Name="FK_Peca_Exposicao" Association="Self.FK_Peca_Exposicao">
+            <End Role="Exposicao" EntitySet="Exposicao" />
+            <End Role="Peca" EntitySet="Peca" />
+          </AssociationSet>
+        </EntityContainer>
+      </Schema></edmx:StorageModels>
+    <!-- CSDL content -->
+    <edmx:ConceptualModels>
+      <Schema Namespace="DatabaseModel" Alias="Self" annotation:UseStrongSpatialTypes="false" xmlns:annotation="http://schemas.microsoft.com/ado/2009/02/edm/annotation" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm">
+        <EntityType Name="Exposicao">
+          <Key>
+            <PropertyRef Name="IdExposicao" />
+          </Key>
+          <Property Name="IdExposicao" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="NomeExposicao" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="TemaExposicao" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="ResponsavelExposicao" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" Nullable="false" />
+          <NavigationProperty Name="Pecas" Relationship="Self.FK_Peca_Exposicao" FromRole="Exposicao" ToRole="Peca" />
+          <Property Name="DataExposicao" Type="DateTime" Nullable="false" Precision="0" />
+        </EntityType>
+        <EntityType Name="Peca">
+          <Key>
+            <PropertyRef Name="IdPeca" />
+          </Key>
+          <Property Name="IdPeca" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="FkExposicao" Type="Int32" Nullable="false" />
+          <Property Name="DescricaoPeca" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="ArtistaPeca" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" Nullable="false" />
+          <NavigationProperty Name="Exposicao" Relationship="Self.FK_Peca_Exposicao" FromRole="Peca" ToRole="Exposicao" />
+        </EntityType>
+        <Association Name="FK_Peca_Exposicao">
+          <End Role="Exposicao" Type="Self.Exposicao" Multiplicity="1" />
+          <End Role="Peca" Type="Self.Peca" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Exposicao">
+              <PropertyRef Name="IdExposicao" />
+            </Principal>
+            <Dependent Role="Peca">
+              <PropertyRef Name="FkExposicao" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <EntityContainer Name="MuseuEntities" annotation:LazyLoadingEnabled="true">
+          <EntitySet Name="Exposicoes" EntityType="Self.Exposicao" />
+          <EntitySet Name="Pecas" EntityType="Self.Peca" />
+          <AssociationSet Name="FK_Peca_Exposicao" Association="Self.FK_Peca_Exposicao">
+            <End Role="Exposicao" EntitySet="Exposicoes" />
+            <End Role="Peca" EntitySet="Pecas" />
+          </AssociationSet>
+        </EntityContainer>
+      </Schema>
+    </edmx:ConceptualModels>
+    <!-- C-S mapping content -->
+    <edmx:Mappings>
+      <Mapping Space="C-S" xmlns="http://schemas.microsoft.com/ado/2009/11/mapping/cs">
+        <EntityContainerMapping StorageEntityContainer="DatabaseModelStoreContainer" CdmEntityContainer="MuseuEntities">
+          <EntitySetMapping Name="Exposicoes">
+            <EntityTypeMapping TypeName="DatabaseModel.Exposicao">
+              <MappingFragment StoreEntitySet="Exposicao">
+                <ScalarProperty Name="DataExposicao" ColumnName="DataExposicao" />
+                <ScalarProperty Name="IdExposicao" ColumnName="IdExposicao" />
+                <ScalarProperty Name="NomeExposicao" ColumnName="NomeExposicao" />
+                <ScalarProperty Name="TemaExposicao" ColumnName="TemaExposicao" />
+                <ScalarProperty Name="ResponsavelExposicao" ColumnName="ResponsavelExposicao" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Pecas">
+            <EntityTypeMapping TypeName="DatabaseModel.Peca">
+              <MappingFragment StoreEntitySet="Peca">
+                <ScalarProperty Name="IdPeca" ColumnName="IdPeca" />
+                <ScalarProperty Name="FkExposicao" ColumnName="FkExposicao" />
+                <ScalarProperty Name="DescricaoPeca" ColumnName="DescricaoPeca" />
+                <ScalarProperty Name="ArtistaPeca" ColumnName="ArtistaPeca" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+        </EntityContainerMapping>
+      </Mapping>
+    </edmx:Mappings>
+  </edmx:Runtime>
+  <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <Connection>
+      <DesignerInfoPropertySet>
+        <DesignerProperty Name="MetadataArtifactProcessing" Value="EmbedInOutputAssembly" />
+      </DesignerInfoPropertySet>
+    </Connection>
+    <Options>
+      <DesignerInfoPropertySet>
+        <DesignerProperty Name="ValidateOnBuild" Value="true" />
+        <DesignerProperty Name="EnablePluralization" Value="true" />
+        <DesignerProperty Name="IncludeForeignKeysInModel" Value="true" />
+        <DesignerProperty Name="UseLegacyProvider" Value="false" />
+        <DesignerProperty Name="CodeGenerationStrategy" Value="None" />
+      </DesignerInfoPropertySet>
+    </Options>
+    <!-- Diagram content (shape and connector positions) -->
+    <Diagrams></Diagrams>
+  </Designer>
+</edmx:Edmx>
